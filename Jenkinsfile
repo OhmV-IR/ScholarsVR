@@ -5,7 +5,7 @@
 // Unity 2019.4 notes:
 // - The Linux agent image installs windows-mono and webgl modules only (no linux-il2cpp
 //   for 2019.4), so Linux64 and Win64 players are built with Mono.
-// - Agent image modules (UNITY_INSTALLS): 2019.4.41f2:6b23d448b533:windows-mono,webgl
+// - Agent image modules (UNITY_INSTALLS): 2019.4.41f2:6b23d448b533:windows-mono
 def buildDir(String target, String buildType) {
   def projectPrefix = (env.PROJECT_DIR == '.') ? '' : "${env.PROJECT_DIR}/"
   return "${projectPrefix}Builds/${target}/${buildType}"
@@ -35,12 +35,12 @@ pipeline {
       matrix {
         axes {
           axis {
-            // Unity -buildTarget names. Remove the platforms this project doesn't ship.
+            // Unity -buildTarget names.
+            // Win64 only: the Oculus Rift runtime is Windows only. No WebGL either:
+            // the Oculus LipSync and Avatar SDKs use UnityEngine.Microphone, which
+            // doesn't exist on WebGL (CS0103).
             name 'TARGET'
-            // No WebGL: the Oculus LipSync and Avatar SDKs use UnityEngine.Microphone,
-            // which doesn't exist on WebGL (CS0103), and this Oculus/SteamVR app can't
-            // run in a browser anyway.
-            values 'Linux64', 'Win64'
+            values 'Win64'
           }
           axis {
             // Add 'Development' to also build development players
